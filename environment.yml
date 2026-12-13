@@ -1,0 +1,12 @@
+# conda env create -f environment.yml && conda activate na-ionbench
+name: na-ionbench
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - scipy
+  - pytest
+  - pip:
+      - torch
+      - -e .[all,dev]

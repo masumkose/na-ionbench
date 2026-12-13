@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "na-ionbench"
+version = "0.1.0"
+description = "Benchmark and screening pipeline for sodium solid electrolytes with universal ML potentials"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["ase>=3.23", "numpy", "scipy", "pymatgen", "matplotlib"]
+
+[project.optional-dependencies]
+mace = ["mace-torch"]
+orb = ["orb-models"]
+chgnet = ["chgnet"]
+all = ["mace-torch", "orb-models", "chgnet", "kinisi", "mp-api"]
+dev = ["pytest"]
+
+[project.scripts]
+na-ionbench = "na_ionbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

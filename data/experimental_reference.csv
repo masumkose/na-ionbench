@@ -1,0 +1,5 @@
+material,formula,temperature_K,sigma_S_cm,Ea_eV,quantity_note,source
+o-NBH,Na3(B12H12)(BH4),298,4.6e-3,,measured room-temperature conductivity,"Meng & Ong groups, Joule 2025 (https://materialsvirtuallab.org/2025/09/unlocking-superionic-sodium-transport-and-synthesis-with-mlips/)"
+o-NBH,Na3(B12H12)(BH4),,,0.13,short-range Na+ hopping; MLIP-MD consistent with NMR relaxation,same as above
+o-NBH,Na3(B12H12)(BH4),,,0.23,long-range Na+ diffusion; MLIP-MD consistent with NMR relaxation,same as above
+Na2B12H12 (high-T phase),Na2B12H12,450,0.1,,"approx. superionic plateau reported at 400-500 K; check original Udovic et al. paper before use",cited in Maltsev et al. ACS 2023 (https://uspex-team.org/static/file/Maltsev2023_ACS.pdf)
