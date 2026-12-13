@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 from . import analysis
@@ -34,12 +35,29 @@ def cmd_run(a) -> None:
         print(f"T={T:.0f} K done: {meta['steps_per_second']:.1f} steps/s -> {p}")
 
 
+def _json_safe(obj):
+    """Replace NaN/inf with None so the output is valid (strict) JSON."""
+    if isinstance(obj, dict):
+        return {k: _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    if isinstance(obj, float) and not math.isfinite(obj):
+        return None
+    return obj
+
+
 def cmd_analyze(a) -> None:
+    run_dir = Path(a.run_dir)
+    files = sorted(run_dir.glob("T*K.npz"), key=lambda q: int(q.stem[1:-1]))
+    if not files:
+        raise SystemExit(f"no T<temp>K.npz files in {run_dir}; run `na-ionbench run` first")
     results, rows = [], []
-    for p in sorted(Path(a.run_dir).glob("T*K.npz"), key=lambda q: int(q.stem[1:-1])):
+    for p in files:
         pos, dt, vol, meta = analysis.load_run(p)
         r = analysis.diffusion_from_positions(pos, dt, meta["temperature_K"])
-        sigma = analysis.nernst_einstein_S_cm(r.D_cm2_s, meta["n_species"], vol, r.temperature_K)
+        # never report σ from an unconverged run
+        sigma = (analysis.nernst_einstein_S_cm(r.D_cm2_s, meta["n_species"], vol, r.temperature_K)
+                 if r.converged else None)
         results.append(r)
         rows.append({**r.__dict__, "sigma_S_cm": sigma, "n_carriers": meta["n_species"], "volume_A3": vol})
         flag = "" if r.converged else "  !! " + r.note
@@ -55,7 +73,7 @@ def cmd_analyze(a) -> None:
         print(f"Ea = {fit.Ea_eV:.3f} ± {fit.Ea_err_eV:.3f} eV ; σ(300 K, extrapolated) = {s300*1e3:.3g} mS/cm")
     except ValueError as e:
         print("Arrhenius:", e)
-    Path(a.run_dir, "summary.json").write_text(json.dumps(summary, indent=2))
+    (run_dir / "summary.json").write_text(json.dumps(_json_safe(summary), indent=2, allow_nan=False))
 
 
 def main(argv=None) -> None:

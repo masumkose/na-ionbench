@@ -11,7 +11,7 @@ Status: v0.1, week 1 of 12. Runs on a laptop (Apple Silicon tested via CPU/MPS).
 ```bash
 conda env create -f environment.yml
 conda activate na-ionbench
-pytest -q            # 6 tests should pass
+pytest -q            # 8 tests should pass
 ```
 
 ## Quick start
