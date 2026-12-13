@@ -69,6 +69,19 @@ def run_md(atoms: Atoms, calc, s: MDSettings, out_dir: str | Path, species: str 
     frames: list[np.ndarray] = []
     # ASE keeps positions unwrapped during MD unless something wraps them explicitly.
     dyn.attach(lambda: frames.append(atoms.positions[idx].copy()), interval=s.sample_every)
+
+    t_prod = time.time()
+    every = max(1, s.prod_steps // 10)
+
+    def report() -> None:
+        done = dyn.nsteps - s.equil_steps
+        if done <= 0:
+            return
+        rate = done / (time.time() - t_prod)
+        print(f"  T={s.temperature_K:.0f} K  {done}/{s.prod_steps} steps  {rate:.1f} steps/s  "
+              f"~{(s.prod_steps - done) / rate / 60:.0f} min left", flush=True)
+
+    dyn.attach(report, interval=every)
     dyn.run(s.prod_steps)
     wall = time.time() - t0
 

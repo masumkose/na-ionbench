@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 from . import analysis
@@ -103,6 +104,8 @@ def main(argv=None) -> None:
     an.set_defaults(fn=cmd_analyze)
 
     a = ap.parse_args(argv)
+    # flush every line, so `nohup ... > log` shows progress while a run is going
+    sys.stdout.reconfigure(line_buffering=True)
     a.fn(a)
 
 
