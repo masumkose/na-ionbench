@@ -16,6 +16,7 @@ from pathlib import Path
 
 from ase import units
 from ase.build import bulk
+from ase.constraints import FixCom
 from ase.md.langevin import Langevin
 from ase.md.velocitydistribution import MaxwellBoltzmannDistribution
 
@@ -55,8 +56,10 @@ def main() -> None:
             for n in a.sizes:
                 atoms = cell_with_n_atoms(n)
                 atoms.calc = calc
+                atoms.set_constraint(FixCom())  # same thermostat setup as md.run_md
                 MaxwellBoltzmannDistribution(atoms, temperature_K=600)
-                dyn = Langevin(atoms, 1.0 * units.fs, temperature_K=600, friction=0.01 / units.fs)
+                dyn = Langevin(atoms, 1.0 * units.fs, temperature_K=600, friction=0.01 / units.fs,
+                               fixcm=False)
                 dyn.run(5)  # warm-up / compilation
                 t = time.time()
                 dyn.run(a.steps)

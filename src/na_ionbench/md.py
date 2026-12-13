@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from ase import Atoms, units
+from ase.constraints import FixCom
 from ase.filters import FrechetCellFilter
 from ase.io import read, write
 from ase.md.langevin import Langevin
@@ -50,11 +51,14 @@ def run_md(atoms: Atoms, calc, s: MDSettings, out_dir: str | Path, species: str 
     out.mkdir(parents=True, exist_ok=True)
     atoms = atoms.copy()
     atoms.calc = calc
+    # Keep the centre of mass fixed with a constraint rather than Langevin's
+    # deprecated fixcm=True, which does not sample NVT exactly in small cells.
+    atoms.set_constraint(FixCom())
     rng = np.random.default_rng(s.seed)
     MaxwellBoltzmannDistribution(atoms, temperature_K=s.temperature_K, rng=rng)
     Stationary(atoms)
     dyn = Langevin(atoms, s.timestep_fs * units.fs, temperature_K=s.temperature_K,
-                   friction=s.friction_per_fs / units.fs, rng=rng)
+                   friction=s.friction_per_fs / units.fs, fixcm=False, rng=rng)
 
     t0 = time.time()
     dyn.run(s.equil_steps)
