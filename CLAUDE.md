@@ -4,7 +4,7 @@ Project: benchmark and screening pipeline for sodium solid electrolytes with uni
 
 ## Machine
 - Mac Studio, Apple Silicon. Everything runs locally; no cloud GPUs.
-- Use float32 everywhere (MPS has no float64). Try `device="mps"`, fall back to CPU; `models.get_calculator` already does this.
+- Use float32 everywhere (MPS has no float64). Default device is CPU: it beat MPS for mace-mp-small up to 1000 atoms (`results/2026-12-13_speed-benchmark.md`). Use `--device mps` only after benchmarking it for the model and cell size at hand.
 - Runs longer than ~10 minutes: start them in the background with `nohup … > runs/<name>.log 2>&1 &`, tell the user how to check progress, and never block on them.
 
 ## Science rules

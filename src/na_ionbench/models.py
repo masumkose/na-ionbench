@@ -1,8 +1,10 @@
 """Uniform access to universal ML interatomic potentials.
 
 Every model is loaded in float32 because Apple's MPS backend has no float64.
-`device="auto"` tries MPS, then CUDA, then CPU, and falls back to CPU if the
-model cannot run a single-point calculation on the chosen device.
+`device="auto"` uses CUDA if available, otherwise CPU: on Apple Silicon the CPU
+beat MPS for mace-mp-small up to 1000 atoms (results/2026-12-13_speed-benchmark.md).
+MPS is used only when asked for explicitly. If the model cannot run a
+single-point calculation on the chosen device, it falls back to CPU.
 """
 from __future__ import annotations
 
@@ -25,8 +27,7 @@ def _pick_device(device: str) -> str:
         return device
     import torch
 
-    if torch.backends.mps.is_available():
-        return "mps"
+    # MPS is opt-in: slower than CPU for mace-mp-small on an M4 Max
     if torch.cuda.is_available():
         return "cuda"
     return "cpu"
@@ -37,7 +38,16 @@ def _load(name: str, device: str):
         from mace.calculators import mace_mp
 
         size = name.split("-")[-1]
-        return mace_mp(model=size, device=device, default_dtype="float32")
+        if device != "mps":
+            return mace_mp(model=size, device=device, default_dtype="float32")
+        # MACE-MP checkpoints are stored in float64, and torch.load(map_location="mps")
+        # fails before MACE gets to cast them. Build on CPU in float32, then move.
+        from mace.tools import torch_tools
+
+        calc = mace_mp(model=size, device="cpu", default_dtype="float32")
+        calc.models = [m.to("mps") for m in calc.models]
+        calc.device = torch_tools.init_device("mps")
+        return calc
     if name == "orb-v3":
         from orb_models.forcefield import pretrained
         from orb_models.forcefield.calculator import ORBCalculator

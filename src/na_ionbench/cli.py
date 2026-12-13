@@ -85,7 +85,7 @@ def main(argv=None) -> None:
     r = sub.add_parser("run", help="relax + NVT MD at several temperatures")
     r.add_argument("structure", help="CIF/POSCAR/extxyz file")
     r.add_argument("--model", default="mace-mp-small", choices=list(MODELS))
-    r.add_argument("--device", default="auto", help="auto | mps | cpu | cuda")
+    r.add_argument("--device", default="auto", help="auto (CUDA, else CPU) | cpu | mps | cuda")
     r.add_argument("--supercell", type=int, nargs=3, default=[1, 1, 1])
     r.add_argument("--temps", type=float, nargs="+", default=[500, 600, 700, 800])
     r.add_argument("--dt", type=float, default=1.0, help="timestep in fs (0.5 for H-rich systems)")
