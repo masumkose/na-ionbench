@@ -7,6 +7,8 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
+
 from . import analysis
 from .models import MODELS
 
@@ -37,7 +39,9 @@ def cmd_run(a) -> None:
 
 
 def _json_safe(obj):
-    """Replace NaN/inf with None so the output is valid (strict) JSON."""
+    """Convert numpy scalars to Python and NaN/inf to None, so the output is valid (strict) JSON."""
+    if isinstance(obj, np.generic):
+        obj = obj.item()
     if isinstance(obj, dict):
         return {k: _json_safe(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):

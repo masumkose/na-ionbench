@@ -59,7 +59,7 @@ def diffusion_from_positions(positions: np.ndarray, dt_fs: float, temperature_K:
     err = float(np.std(Ds, ddof=1) / np.sqrt(len(Ds))) if len(Ds) > 1 else float("nan")
 
     final = float(curve[-1])
-    converged = final >= min_msd_A2 and D > 0
+    converged = bool(final >= min_msd_A2 and D > 0)
     note = "" if converged else f"MSD {final:.1f} Å² < {min_msd_A2} Å²: ions mostly vibrate; run longer or hotter"
     return DiffusionResult(temperature_K, float(D), err, final,
                            positions.shape[0] * dt_fs / 1000.0, converged, note)

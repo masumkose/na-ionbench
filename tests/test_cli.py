@@ -28,3 +28,17 @@ def test_analyze_writes_strict_json(tmp_path):
     assert run["D_err_cm2_s"] is None
     assert run["converged"] is False
     assert run["sigma_S_cm"] is None  # no σ from unconverged runs
+
+
+def test_analyze_converged_runs_and_arrhenius_json(tmp_path):
+    rng = np.random.default_rng(1)
+    for T in (500.0, 600.0, 700.0):
+        # random walk of 8 carriers; step grows with T so the fit has a positive Ea
+        step = 0.3 * np.exp(-0.5 * 1000.0 / T)
+        pos = np.cumsum(rng.normal(0, step, size=(1000, 8, 3)), axis=0)
+        write_run(tmp_path / f"T{T:.0f}K.npz", pos, 10.0, T)
+    cli.main(["analyze", str(tmp_path)])
+    summary = json.loads((tmp_path / "summary.json").read_text())
+    assert all(r["converged"] is True for r in summary["runs"])
+    assert all(r["sigma_S_cm"] > 0 for r in summary["runs"])
+    assert summary["arrhenius"]["Ea_eV"] > 0
